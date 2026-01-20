@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QUT Robobus H&S Checklist — Speed Control in Shared Pedestrian Zones</title>
+  <style>
+    :root{
+      --bg:#0b1220; --card:#111a2e; --muted:#9fb0d0; --text:#e9f0ff;
+      --accent:#4fd1c5; --accent2:#7aa7ff; --danger:#ff6b6b; --ok:#57e389;
+      --border:rgba(255,255,255,.08); --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+      font-synthesis-weight:none;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background: radial-gradient(1200px 800px at 10% 0%, rgba(122,167,255,.22), transparent 55%),
+                  radial-gradient(1200px 800px at 90% 20%, rgba(79,209,197,.20), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      padding:28px;
+    }
+    .wrap{max-width:1050px; margin:0 auto}
+    header{
+      display:flex; gap:16px; align-items:flex-start; justify-content:space-between;
+      margin-bottom:18px;
+    }
+    .title h1{margin:0; font-size:28px; letter-spacing:.2px}
+    .title p{margin:6px 0 0; color:var(--muted); line-height:1.45}
+    .pillbar{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+    .pill{
+      border:1px solid var(--border); background:rgba(255,255,255,.03);
+      padding:8px 12px; border-radius:999px; color:var(--muted); font-size:12px;
+    }
+    .grid{
+      display:grid; grid-template-columns: 1fr; gap:16px;
+    }
+    @media (min-width: 980px){
+      .grid{grid-template-columns: 1.15fr .85fr}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow: var(--shadow);
+      padding:18px;
+    }
+    .card h2{margin:0 0 12px; font-size:16px; letter-spacing:.2px}
+    .subtle{color:var(--muted); font-size:13px; line-height:1.5}
+    label{display:block; font-size:12px; color:var(--muted); margin:12px 0 6px}
+    input, select, textarea{
+      width:100%;
+      background:rgba(0,0,0,.25);
+      border:1px solid var(--border);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      outline:none;
+    }
+    textarea{min-height:92px; resize:vertical}
+    input:focus, select:focus, textarea:focus{border-color: rgba(79,209,197,.6)}
+    .row{display:grid; gap:12px}
+    @media (min-width: 640px){
+      .row{grid-template-columns: 1fr 1fr}
+    }
+    .checklist{display:flex; flex-direction:column; gap:10px}
+    .item{
+      display:flex; gap:12px; align-items:flex-start;
+      padding:12px; border-radius:14px;
+      border:1px solid var(--border);
+      background:rgba(0,0,0,.18);
+    }
+    .item input[type="checkbox"]{
+      width:20px; height:20px; margin-top:2px;
+      accent-color: var(--accent);
+      flex:0 0 auto;
+    }
+    .item .text{flex:1}
+    .item .text .top{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .tag{
+      font-size:11px; padding:3px 8px; border-radius:999px;
+      border:1px solid var(--border); color:var(--muted);
+      background:rgba(255,255,255,.03);
+    }
+    .item strong{display:block; font-size:13px; margin:0 0 4px}
+    .item p{margin:0; color:var(--muted); font-size:12px; line-height:1.45}
+    .divider{height:1px; background:var(--border); margin:14px 0}
+    .progress{
+      display:flex; align-items:center; gap:12px;
+      margin-top:10px;
+    }
+    .bar{
+      height:10px; width:100%;
+      background:rgba(255,255,255,.08);
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid var(--border);
+    }
+    .bar > span{
+      display:block; height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width .25s ease;
+    }
+    .pct{min-width:48px; text-align:right; color:var(--muted); font-size:12px}
+    .actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
+    button{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 14px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    button.primary{
+      background: linear-gradient(90deg, rgba(79,209,197,.95), rgba(122,167,255,.95));
+      border-color: transparent;
+      color:#06101f;
+    }
+    button.danger{background:rgba(255,107,107,.15); border-color:rgba(255,107,107,.35)}
+    button:disabled{opacity:.6; cursor:not-allowed}
+    .note{
+      margin-top:12px; padding:12px; border-radius:14px;
+      border:1px dashed rgba(159,176,208,.35);
+      color:var(--muted); font-size:12px; line-height:1.45;
+      background:rgba(0,0,0,.12);
+    }
+    .toast{
+      position:fixed; right:18px; bottom:18px;
+      max-width: 380px;
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:rgba(17,26,46,.95);
+      box-shadow: var(--shadow);
+      display:none;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .toast.show{display:flex}
+    .dot{width:10px; height:10px; border-radius:999px; margin-top:5px}
+    .dot.ok{background:var(--ok)}
+    .dot.bad{background:var(--danger)}
+    .toast b{display:block; margin-bottom:2px}
+    .small{font-size:12px; color:var(--muted); line-height:1.35}
+    .req{color:var(--danger); margin-left:4px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Health & Safety Checklist — Speed Control in Shared Pedestrian Zones</h1>
+        <p>Autonomous Robobuses • Queensland University of Technology (QUT) campus • Complete and submit to email via Web3Forms.</p>
+      </div>
+      <div class="pillbar">
+        <div class="pill" id="nowPill">Today: —</div>
+        <div class="pill" id="lastPill">Last submitted: —</div>
+        <div class="pill">Version: 1.0</div>
+      </div>
+    </header>
+
+    <form id="checklistForm">
+      <!-- Web3Forms endpoint -->
+      <input type="hidden" name="access_key" value="5836363a-f8d8-4ca0-9ce7-847f6dc2a87c" />
+      <!-- Optional: help Web3Forms label the email -->
+      <input type="hidden" name="subject" value="QUT Robobus Checklist Submission — Speed Control (Shared Pedestrian Zones)" />
+      <input type="hidden" name="from_name" value="QUT Robobus Checklist" />
+      <!-- This field will be filled by JS for a clean email summary -->
+      <input type="hidden" name="submission_summary" id="submission_summary" value="" />
+      <!-- Honeypot -->
+      <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
+
+      <div class="grid">
+        <!-- LEFT: Checklist -->
+        <section class="card">
+          <h2>Checklist Items</h2>
+          <div class="subtle">
+            Tick each item once verified. If an item is “No/Fail”, leave it unticked and explain in notes.
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="checklist" id="checklistItems">
+            <!-- Items injected by JS -->
+          </div>
+
+          <div class="progress">
+            <div class="bar" aria-label="Completion progress"><span id="barFill"></span></div>
+            <div class="pct" id="pctText">0%</div>
+          </div>
+
+          <div class="actions">
+            <button type="button" id="btnCheckAll">Check all</button>
+            <button type="button" class="danger" id="btnClear">Clear</button>
+            <button type="submit" class="primary" id="btnSubmit">Submit & Email</button>
+          </div>
+
+          <div class="note">
+            After a successful submission, this checklist will automatically reset (refreshed) and be ready for the next use.
+          </div>
+        </section>
+
+        <!-- RIGHT: Metadata -->
+        <aside class="card">
+          <h2>Inspection Details</h2>
+          <p class="subtle">These fields help prove who checked what, where, and when.</p>
+
+          <div class="row">
+            <div>
+              <label for="inspector">Inspector name <span class="req">*</span></label>
+              <input id="inspector" name="inspector" placeholder="e.g., Warren Wepener" required />
+            </div>
+            <div>
+              <label for="role">Role / Position <span class="req">*</span></label>
+              <input id="role" name="role" placeholder="e.g., Safety Officer / Operator" required />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="campusArea">Campus area / zone <span class="req">*</span></label>
+              <input id="campusArea" name="campus_area" placeholder="e.g., Gardens Point — Shared Path A" required />
+            </div>
+            <div>
+              <label for="route">Route / Segment</label>
+              <input id="route" name="route_segment" placeholder="e.g., Stop 2 → Stop 3" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="vehicleId">Robobus ID / Fleet #</label>
+              <input id="vehicleId" name="robobus_id" placeholder="e.g., RB-03" />
+            </div>
+            <div>
+              <label for="shift">Shift</label>
+              <select id="shift" name="shift">
+                <option value="">Select…</option>
+                <option>Morning</option>
+                <option>Afternoon</option>
+                <option>Evening</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="pedTraffic">Pedestrian density</label>
+              <select id="pedTraffic" name="pedestrian_density">
+                <option value="">Select…</option>
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+                <option>Event / Peak period</option>
+              </select>
+            </div>
+            <div>
+              <label for="weather">Weather</label>
+              <select id="weather" name="weather">
+                <option value="">Select…</option>
+                <option>Clear</option>
+                <option>Overcast</option>
+                <option>Rain / Wet surfaces</option>
+                <option>Low visibility</option>
+              </select>
+            </div>
+          </div>
+
+          <label for="notes">Notes / hazards / corrective actions <span class="req">*</span></label>
+          <textarea id="notes" name="notes" required placeholder="Record any hazards, near-misses, failures, and actions taken (who/what/when)."></textarea>
+
+          
+          
+        </aside>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast">
+    <span class="dot ok" id="toastDot"></span>
+    <div>
+      <b id="toastTitle">Done</b>
+      <div class="small" id="toastMsg"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- Checklist content (edit/add items anytime) ---
+    const ITEMS = [
+      {
+        id: "spd01",
+        tag: "Speed limit / policy",
+        title: "Speed limit for shared pedestrian zones is set and enforced",
+        desc: "Confirm the speed limit rule is active for the shared zone and communicated to operators/spotters."
+      },
+      {
+        id: "spd02",
+        tag: "Vehicle config",
+        title: "Speed cap configured for autonomous operation (≤ 20 km/h)",
+        desc: "Verify the vehicle is configured to stay within the campus shared-zone cap and cannot exceed it in autonomous mode."
+      },
+      {
+        id: "spd03",
+        tag: "Geofencing",
+        title: "Geofence/zone detection correctly triggers speed reduction",
+        desc: "Entering the pedestrian-shared zone automatically reduces speed (and exiting restores permitted limits)."
+      },
+      {
+        id: "spd04",
+        tag: "Signage",
+        title: "Speed and shared-zone signage is visible and not obstructed",
+        desc: "Check warning signs, pavement markings, and any temporary controls for works/events."
+      },
+      {
+        id: "spd05",
+        tag: "Pedestrian right-of-way",
+        title: "Right-of-way behaviour is conservative and predictable",
+        desc: "Vehicle yields early, avoids sudden acceleration, and maintains safe following distance."
+      },
+      {
+        id: "spd06",
+        tag: "Alerts",
+        title: "External alerts work (audible/visual) when approaching pedestrians",
+        desc: "Confirm horn/chime/annunciator and lights (if applicable) are operational and appropriate for campus use."
+      },
+      {
+        id: "spd07",
+        tag: "Operator oversight",
+        title: "Operator/remote supervision is active and responsive",
+        desc: "Confirm comms link to control centre and ability to intervene (slow/stop) if pedestrian density increases."
+      },
+      {
+        id: "spd08",
+        tag: "Braking readiness",
+        title: "Emergency stop and service braking available and tested pre-run",
+        desc: "Confirm E-Stop and braking response checks have been completed per local procedure."
+      },
+      {
+        id: "spd09",
+        tag: "Surface conditions",
+        title: "Surface conditions assessed (wet leaves, puddles, slopes, uneven paving)",
+        desc: "Adjust operations (lower speed / increased gap) for low friction or reduced visibility."
+      },
+      {
+        id: "spd10",
+        tag: "Conflict points",
+        title: "High-conflict points assessed (crossings, building exits, blind corners)",
+        desc: "Use reduced speed approach and/or spotter controls where pedestrians emerge suddenly."
+      },
+      {
+        id: "spd11",
+        tag: "Event controls",
+        title: "Special events / peak times have additional controls",
+        desc: "Extra signage, spotters, temporary reroutes, or speed reduction plans are in place if needed."
+      },
+      {
+        id: "spd12",
+        tag: "Post-run",
+        title: "Post-run review completed (incidents, near misses, improvements logged)",
+        desc: "Confirm anything unusual is recorded and actions assigned."
+      }
+    ];
+
+    const form = document.getElementById("checklistForm");
+    const checklistWrap = document.getElementById("checklistItems");
+    const pctText = document.getElementById("pctText");
+    const barFill = document.getElementById("barFill");
+    ;
+    const btnSubmit = document.getElementById("btnSubmit");
+
+    const nowPill = document.getElementById("nowPill");
+    const lastPill = document.getElementById("lastPill");
+
+    const toast = document.getElementById("toast");
+    const toastDot = document.getElementById("toastDot");
+    const toastTitle = document.getElementById("toastTitle");
+    const toastMsg = document.getElementById("toastMsg");
+
+    function fmtLocal(dt){
+      return dt.toLocaleString(undefined, { year:"numeric", month:"short", day:"2-digit", hour:"2-digit", minute:"2-digit" });
+    }
+
+    function showToast(ok, title, msg){
+      toastDot.className = "dot " + (ok ? "ok" : "bad");
+      toastTitle.textContent = title;
+      toastMsg.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(()=> toast.classList.remove("show"), 5200);
+    }
+
+    function loadLastSubmitted(){
+      const v = localStorage.getItem("qut_speed_last_submitted");
+      lastPill.textContent = "Last submitted: " + (v ? v : "—");
+    }
+
+    function setNow(){
+      nowPill.textContent = "Today: " + fmtLocal(new Date());
+    }
+
+    // Render checklist items
+    function renderItems(){
+      checklistWrap.innerHTML = "";
+      for(const it of ITEMS){
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <input type="checkbox" id="${it.id}" name="check_${it.id}" />
+          <div class="text">
+            <div class="top">
+              <span class="tag">${it.tag}</span>
+            </div>
+            <strong>${it.title}</strong>
+            <p>${it.desc}</p>
+          </div>
+        `;
+        checklistWrap.appendChild(div);
+      }
+      checklistWrap.addEventListener("change", updateProgress);
+      updateProgress();
+    }
+
+    function updateProgress(){
+      const checks = Array.from(checklistWrap.querySelectorAll('input[type="checkbox"]'));
+      const done = checks.filter(c => c.checked).length;
+      const total = checks.length || 1;
+      const pct = Math.round((done/total)*100);
+      pctText.textContent = pct + "%";
+      barFill.style.width = pct + "%";
+    }
+
+    document.getElementById("btnCheckAll").addEventListener("click", ()=>{
+      checklistWrap.querySelectorAll('input[type="checkbox"]').forEach(c => c.checked = true);
+      updateProgress();
+    });
+
+    document.getElementById("btnClear").addEventListener("click", ()=>{
+      form.reset();
+      updateProgress();
+      
+      setNow();
+    });
+
+    function buildSummary(){
+      const inspector = document.getElementById("inspector").value.trim();
+      const role = document.getElementById("role").value.trim();
+      const campusArea = document.getElementById("campusArea").value.trim();
+      const route = document.getElementById("route").value.trim();
+      const vehicleId = document.getElementById("vehicleId").value.trim();
+      const shift = document.getElementById("shift").value;
+      const pedTraffic = document.getElementById("pedTraffic").value;
+      const weather = document.getElementById("weather").value;
+      const notes = document.getElementById("notes").value.trim();
+
+      const checks = Array.from(checklistWrap.querySelectorAll('input[type="checkbox"]'));
+      const tickedIds = checks.filter(c => c.checked).map(c => c.id);
+      const tickedItems = ITEMS.filter(i => tickedIds.includes(i.id));
+
+      const total = checks.length || 1;
+      const done = tickedItems.length;
+      const pct = Math.round((done/total)*100);
+
+      let lines = [];
+      lines.push("QUT Robobus H&S Checklist Submission");
+      lines.push("Topic: Speed control in shared pedestrian zones");
+      lines.push("Submitted: " + fmtLocal(new Date()));
+      lines.push("");
+      lines.push("Inspector: " + inspector);
+      lines.push("Role: " + role);
+      lines.push("Campus area: " + campusArea);
+      if(route) lines.push("Route/segment: " + route);
+      if(vehicleId) lines.push("Robobus ID: " + vehicleId);
+      if(shift) lines.push("Shift: " + shift);
+      if(pedTraffic) lines.push("Pedestrian density: " + pedTraffic);
+      if(weather) lines.push("Weather: " + weather);
+      lines.push("");
+      lines.push(`Checklist completion: ${done}/${total} (${pct}%)`);
+      lines.push("");
+      lines.push("Ticked items:");
+      if(tickedItems.length === 0){
+        lines.push("- (none)");
+      } else {
+        tickedItems.forEach((i, idx) => {
+          lines.push(`- ${idx+1}. ${i.title}`);
+        });
+      }
+      lines.push("");
+      lines.push("Notes / corrective actions:");
+      lines.push(notes || "(none)");
+
+      return lines.join("\n");
+    }
+
+    async function submitToWeb3Forms(formEl){
+      const endpoint = "https://api.web3forms.com/submit";
+      const fd = new FormData(formEl);
+
+      // Put a clean summary into a field that will show in the email:
+      const summary = buildSummary();
+      document.getElementById("submission_summary").value = summary;
+      fd.set("submission_summary", summary);
+
+      const res = await fetch(endpoint, { method:"POST", body: fd });
+      return res.json();
+    }
+
+    form.addEventListener("submit", async (e)=>{
+      e.preventDefault();
+
+      // Basic required fields validation
+      if(!form.reportValidity()){
+        showToast(false, "Missing info", "Please complete the required fields before submitting.");
+        return;
+      }
+
+      btnSubmit.disabled = true;
+      
+
+      try{
+        const data = await submitToWeb3Forms(form);
+
+        if(data && data.success){
+          const stamp = fmtLocal(new Date());
+          localStorage.setItem("qut_speed_last_submitted", stamp);
+          loadLastSubmitted();
+
+          showToast(true, "Submitted", "Email sent via Web3Forms. Checklist refreshed.");
+          
+          // Refresh/reset the checklist for the next user
+          setTimeout(()=>{
+            form.reset();
+            updateProgress();
+            
+            setNow();
+          }, 500);
+        } else {
+          console.error(data);
+          showToast(false, "Submit failed", (data && data.message) ? data.message : "Web3Forms returned an error.");
+          
+        }
+      } catch(err){
+        console.error(err);
+        showToast(false, "Network error", "Could not submit. Check internet connection and Web3Forms key.");
+        
+      } finally{
+        btnSubmit.disabled = false;
+      }
+    });
+
+    // Init
+    renderItems();
+    setNow();
+    loadLastSubmitted();
+    setInterval(setNow, 30_000);
+  </script>
+</body>
+</html>
